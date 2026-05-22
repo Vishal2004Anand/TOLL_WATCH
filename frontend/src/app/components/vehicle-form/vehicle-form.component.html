@@ -1,0 +1,66 @@
+<div class="form-card">
+  <div class="form-header">
+    <div class="form-icon">🚗</div>
+    <div>
+      <h2 class="form-title">New Vehicle Entry</h2>
+      <p class="form-subtitle">Simulate a vehicle passing through the toll</p>
+    </div>
+  </div>
+
+  <form (ngSubmit)="onSubmit()" #entryForm="ngForm" autocomplete="off">
+    <div class="form-grid">
+
+      <div class="field-group">
+        <label class="field-label" for="licensePlate">License Plate <span class="required">*</span></label>
+        <input
+          id="licensePlate"
+          class="field-input"
+          type="text"
+          [(ngModel)]="formData.licensePlate"
+          name="licensePlate"
+          placeholder="e.g. MH12AB1234"
+          required
+          style="text-transform: uppercase"
+        />
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="vehicleType">Vehicle Type <span class="required">*</span></label>
+        <select id="vehicleType" class="field-input" [(ngModel)]="formData.vehicleType" name="vehicleType">
+          <option *ngFor="let type of vehicleTypes" [value]="type">{{ type }}</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="status">Initial Status</label>
+        <select id="status" class="field-input" [(ngModel)]="formData.status" name="status">
+          <option *ngFor="let s of statusOptions" [value]="s">{{ s }}</option>
+        </select>
+      </div>
+
+      <div class="field-group fee-preview">
+        <label class="field-label">Estimated Fee</label>
+        <div class="fee-display" [class.free]="formData.isOfficial">
+          {{ formData.isOfficial ? 'FREE' : ('$' + estimatedFee.toFixed(2)) }}
+        </div>
+      </div>
+
+    </div>
+
+    <div class="official-toggle">
+      <label class="toggle-label">
+        <input type="checkbox" [(ngModel)]="formData.isOfficial" name="isOfficial" class="toggle-check" />
+        <span class="toggle-slider"></span>
+        <span class="toggle-text">🏛️ Official / Government Vehicle (Fee waived)</span>
+      </label>
+    </div>
+
+    <div *ngIf="errorMessage" class="alert alert-error">⚠️ {{ errorMessage }}</div>
+    <div *ngIf="successMessage" class="alert alert-success">✅ {{ successMessage }}</div>
+
+    <button type="submit" class="submit-btn" [disabled]="isSubmitting">
+      <span *ngIf="!isSubmitting">⬆ Submit Entry</span>
+      <span *ngIf="isSubmitting" class="spinner">Processing…</span>
+    </button>
+  </form>
+</div>

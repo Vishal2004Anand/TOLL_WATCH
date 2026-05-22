@@ -1,0 +1,108 @@
+<div class="table-card">
+
+  <!-- Filters -->
+  <div class="filters-bar">
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input
+        class="search-input"
+        type="text"
+        [(ngModel)]="searchPlate"
+        (ngModelChange)="applyFilters()"
+        placeholder="Search license plate…"
+      />
+    </div>
+
+    <select class="filter-select" [(ngModel)]="filterType" (ngModelChange)="applyFilters()">
+      <option value="">All Vehicle Types</option>
+      <option *ngFor="let t of vehicleTypes" [value]="t">{{ t }}</option>
+    </select>
+
+    <select class="filter-select" [(ngModel)]="filterStatus" (ngModelChange)="applyFilters()">
+      <option value="">All Statuses</option>
+      <option *ngFor="let s of statusOptions" [value]="s">{{ s }}</option>
+    </select>
+
+    <button class="clear-btn" (click)="clearFilters()" *ngIf="searchPlate || filterType || filterStatus">
+      ✕ Clear
+    </button>
+  </div>
+
+  <!-- Summary row -->
+  <div class="summary-row">
+    <span class="summary-item">
+      <span class="summary-label">Showing</span>
+      <span class="summary-value">{{ filteredLogs.length }} / {{ logs.length }}</span>
+    </span>
+    <span class="summary-item">
+      <span class="summary-label">Total Revenue</span>
+      <span class="summary-value revenue">${{ totalRevenue.toFixed(2) }}</span>
+    </span>
+  </div>
+
+  <!-- Table -->
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>License Plate</th>
+          <th>Type</th>
+          <th>Timestamp</th>
+          <th>Fee</th>
+          <th>Status</th>
+          <th>Flag</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let log of filteredLogs" [class.flagged-row]="log.flagged" [class.official-row]="log.isOfficial">
+          <td>
+            <span class="plate-badge">{{ log.licensePlate }}</span>
+            <span class="gov-tag" *ngIf="log.isOfficial">GOV</span>
+          </td>
+          <td>
+            <span class="vehicle-chip" [class]="'vehicle-' + log.vehicleType.toLowerCase()">
+              {{ log.vehicleType === 'Car' ? '🚗' : log.vehicleType === 'Truck' ? '🚛' : '🏍️' }}
+              {{ log.vehicleType }}
+            </span>
+          </td>
+          <td class="timestamp-cell">{{ log.timestamp | date: 'dd MMM yy, HH:mm' }}</td>
+          <td class="fee-cell" [class.free-fee]="log.tollFee === 0">
+            {{ log.tollFee === 0 ? 'FREE' : ('$' + log.tollFee.toFixed(2)) }}
+          </td>
+          <td>
+            <div class="status-dropdown-wrap">
+              <button
+                class="status-badge"
+                [ngClass]="'status-' + log.status.toLowerCase()"
+                (click)="toggleStatusMenu(log.id)"
+              >
+                {{ log.status }} ▾
+              </button>
+              <div class="status-menu" *ngIf="openStatusId === log.id">
+                <button
+                  *ngFor="let s of statusOptions"
+                  class="status-menu-item"
+                  [ngClass]="'menu-' + s.toLowerCase()"
+                  (click)="changeStatus(log, s)"
+                >{{ s }}</button>
+              </div>
+            </div>
+          </td>
+          <td class="flag-cell">
+            <button class="flag-btn" (click)="toggleFlag(log)" [class.active]="log.flagged" [title]="log.flagged ? 'Unflag' : 'Flag'">
+              {{ log.flagged ? '🚩' : '⚑' }}
+            </button>
+          </td>
+          <td>
+            <button class="delete-btn" (click)="deleteLog(log.id)" title="Delete">🗑</button>
+          </td>
+        </tr>
+
+        <tr *ngIf="filteredLogs.length === 0">
+          <td colspan="7" class="empty-row">No records found. Try adjusting filters.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

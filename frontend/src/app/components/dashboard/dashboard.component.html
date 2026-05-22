@@ -1,0 +1,66 @@
+<div class="dashboard">
+
+  <!-- Header -->
+  <header class="dash-header">
+    <div class="header-left">
+      <div class="logo">🛣️</div>
+      <div>
+        <h1 class="dash-title">TollWatch</h1>
+        <p class="dash-sub">Operator Dashboard</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <button class="refresh-btn" (click)="loadLogs()" [disabled]="isLoading">
+        <span [class.spin]="isLoading">↻</span> Refresh
+      </button>
+      <button class="new-entry-btn" (click)="showForm = !showForm">
+        {{ showForm ? '✕ Cancel' : '+ New Entry' }}
+      </button>
+    </div>
+  </header>
+
+  <!-- Stats -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-label">Total Vehicles</div>
+      <div class="stat-value">{{ stats.total }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Paid</div>
+      <div class="stat-value green">{{ stats.paid }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Violations</div>
+      <div class="stat-value red">{{ stats.violations }}</div>
+    </div>
+    <div class="stat-card accent">
+      <div class="stat-label">Total Revenue</div>
+      <div class="stat-value">${{ stats.revenue.toFixed(2) }}</div>
+    </div>
+  </div>
+
+  <!-- Error -->
+  <div *ngIf="errorMessage" class="error-banner">
+    ⚠️ {{ errorMessage }}
+    <button (click)="loadLogs()" class="retry-btn">Retry</button>
+  </div>
+
+  <!-- New Entry Form (collapsible) -->
+  <div *ngIf="showForm" class="form-section">
+    <app-vehicle-form (entryAdded)="onEntryAdded($event)"></app-vehicle-form>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="isLoading" class="loading-wrap">
+    <div class="loading-spinner"></div>
+    <p>Loading toll records…</p>
+  </div>
+
+  <!-- Table -->
+  <app-vehicle-table
+    *ngIf="!isLoading && !errorMessage"
+    [logs]="logs"
+    (logsChange)="onLogsChange($event)"
+  ></app-vehicle-table>
+
+</div>
